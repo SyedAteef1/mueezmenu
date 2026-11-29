@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Category, Item, Lang, Menu } from "@/lib/types";
+import { formatPrice } from "@/lib/format";
 
 const T = {
   en: {
@@ -52,6 +53,8 @@ const T = {
 } as const;
 
 type Named = { name: string; nameAr: string };
+const linkKind = (url: string, kind: string) =>
+  /swiggy\./i.test(url) ? "swiggy" : /zomato\./i.test(url) ? "zomato" : kind;
 const pickName = (x: Named, lang: Lang) => (lang === "ar" ? x.nameAr || x.name : x.name || x.nameAr);
 const pickDesc = (x: Item, lang: Lang) =>
   lang === "ar" ? x.descriptionAr || x.description : x.description || x.descriptionAr;
@@ -97,10 +100,7 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
     );
   }, [query, items]);
 
-  const price = useCallback(
-    (n: number) => `${n.toFixed(3)} ${rtl ? store.currencyAr || store.currency : store.currency}`,
-    [rtl, store.currency, store.currencyAr],
-  );
+  const price = useCallback((n: number) => formatPrice(n, store, lang), [store, lang]);
 
   // ---- language -------------------------------------------------------
   const toggleLang = () => {
@@ -210,20 +210,20 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
   const tel = store.phone ? `tel:${store.phone}` : "";
   const wa = store.whatsapp ? `https://wa.me/${store.whatsapp}` : "";
   const orderLinks = store.showOrderLinks ? store.orderLinks : [];
-  const displayPhone = store.phone.replace(/^\+965/, "");
+  const displayPhone = store.phone;
 
   return (
     <div className="menu" dir={rtl ? "rtl" : "ltr"} lang={lang}>
       <header className={`hero${store.cover ? " has-cover" : ""}`}>
         {store.cover && <img className="hero-cover" src={store.cover} alt="" />}
-        <Rays />
-        <div className="hero-top">
-          <span className="hero-label">{t.menu}</span>
-          <button className="lang-btn" onClick={toggleLang} aria-label={t.switchLang}>
-            <GlobeIcon />
-            {t.switchLang}
-          </button>
-        </div>
+        {store.bilingual && (
+          <div className="hero-top">
+            <button className="lang-btn" onClick={toggleLang} aria-label={t.switchLang}>
+              <GlobeIcon />
+              {t.switchLang}
+            </button>
+          </div>
+        )}
         <div className="hero-brand">
           {store.logo && (
             <div className="hero-logo">
@@ -237,6 +237,7 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
         </div>
       </header>
 
+      {(tel || wa || store.branches.length > 0 || orderLinks.length > 0) && (
       <nav className="quick" aria-label="Quick actions">
         {tel && (
           <a className="quick-btn" href={tel}>
@@ -263,6 +264,7 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
           </button>
         )}
       </nav>
+      )}
 
       <div className="bar" ref={barRef}>
         {searching ? (
@@ -347,7 +349,7 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
             <h2>{t.orderOnline}</h2>
             <div className="order-grid">
               {orderLinks.map((l) => (
-                <a key={l.id} className={`order-btn k-${l.kind}`} href={l.url} target="_blank" rel="noopener noreferrer">
+                <a key={l.id} className={`order-btn k-${linkKind(l.url, l.kind)}`} href={l.url} target="_blank" rel="noopener noreferrer">
                   <span className="dot" />
                   {rtl ? l.labelAr || l.label : l.label || l.labelAr}
                   <ArrowIcon />
@@ -383,6 +385,7 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
           </section>
         )}
 
+        {(tel || wa || store.instagram) && (
         <section className="info-block contact">
           <h2>{t.contact}</h2>
           <div className="contact-row">
@@ -403,6 +406,7 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
             )}
           </div>
         </section>
+        )}
         <p className="copyright">
           © {new Date().getFullYear()} {pickName(store, lang)}
         </p>
@@ -538,21 +542,3 @@ const WhatsAppIcon = () => (
     <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z" />
   </svg>
 );
-
-function Rays() {
-  // the sun from the logo, as a soft background ornament
-  const rays = Array.from({ length: 18 }, (_, i) => {
-    const a = (Math.PI * (i + 0.5)) / 18;
-    const a1 = a - 0.06;
-    const a2 = a + 0.06;
-    const r1 = 120;
-    const r2 = 400;
-    const p = (r: number, ang: number) => `${200 - r * Math.cos(ang)},${400 - r * Math.sin(ang)}`;
-    return <polygon key={i} points={`${p(r1, a1)} ${p(r2, a)} ${p(r1, a2)}`} />;
-  });
-  return (
-    <svg className="rays" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <g fill="currentColor">{rays}</g>
-    </svg>
-  );
-}

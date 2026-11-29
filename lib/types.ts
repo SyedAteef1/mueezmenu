@@ -25,6 +25,11 @@ export interface StoreInfo {
   cover: string;
   currency: string;
   currencyAr: string;
+  /** Show the symbol before the number (₹250) instead of after (250 KD). */
+  currencyBefore: boolean;
+  priceDecimals: number;
+  /** Show the English/Arabic switch on the menu. */
+  bilingual: boolean;
   phone: string;
   whatsapp: string;
   instagram: string;

@@ -29,7 +29,7 @@ export default function LoginForm({ configured, devHint }: { configured: boolean
   return (
     <div className="login">
       <form className="login-card" onSubmit={submit}>
-        <img src="/menu/logo.webp" alt="" className="login-logo" />
+        <img src="/menu/logo.svg" alt="" className="login-logo" />
         <h1>Menu admin</h1>
         <p className="muted">Edit dishes, prices, photos and categories.</p>
         {!configured ? (

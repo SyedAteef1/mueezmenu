@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#ffffff"/>
+  <g fill="none" stroke="#7b1a35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 122a58 58 0 0 1 116 0z" fill="#7b1a35"/>
+    <path d="M30 136h140"/>
+    <path d="M100 58v6"/>
+    <circle cx="100" cy="52" r="7" fill="#7b1a35"/>
+  </g>
+  <path d="M66 108a36 36 0 0 1 22-32" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+  <text x="100" y="168" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" letter-spacing="6" fill="#c8902a">MENU</text>
+</svg>

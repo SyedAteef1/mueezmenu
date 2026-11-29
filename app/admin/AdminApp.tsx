@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Category, Item, Menu, StoreInfo } from "@/lib/types";
+import { formatPrice } from "@/lib/format";
 import { DeleteButton, Field, ImageInput, Toggle, newId } from "./ui";
 import QrTab from "./QrTab";
 
@@ -274,7 +275,7 @@ function ItemsTab({ menu, setItems }: { menu: Menu; setItems: (fn: (i: Item[]) =
       {shown.map(({ cat, items }) => (
         <section key={cat.id} className="group">
           <h2>
-            {cat.name || cat.nameAr} <span className="muted small">{cat.nameAr}</span>
+            {cat.name || cat.nameAr} {menu.store.bilingual && <span className="muted small">{cat.nameAr}</span>}
             {cat.hidden && <span className="pill">hidden</span>}
           </h2>
           {!items.length && <p className="muted small">No dishes in this category yet.</p>}
@@ -285,11 +286,13 @@ function ItemsTab({ menu, setItems }: { menu: Menu; setItems: (fn: (i: Item[]) =
                   <div className="thumb">{i.image ? <img src={i.image} alt="" loading="lazy" /> : null}</div>
                   <div className="row-text">
                     <strong>{i.name || i.nameAr || "Untitled"}</strong>
-                    <span className="muted small" dir="rtl">
-                      {i.nameAr}
-                    </span>
+                    {menu.store.bilingual && i.nameAr && (
+                      <span className="muted small" dir="rtl">
+                        {i.nameAr}
+                      </span>
+                    )}
                     <span className="row-price">
-                      {i.price.toFixed(3)} {menu.store.currency}
+                      {formatPrice(i.price, menu.store)}
                       {!i.available && <span className="pill red">sold out</span>}
                       {i.hidden && <span className="pill">hidden</span>}
                     </span>
@@ -329,6 +332,7 @@ function ItemsTab({ menu, setItems }: { menu: Menu; setItems: (fn: (i: Item[]) =
           isNew={isNew}
           categories={cats}
           currency={menu.store.currency}
+          bilingual={menu.store.bilingual}
           onCancel={() => setEditing(null)}
           onSave={commit}
           onDelete={() => {
@@ -347,6 +351,7 @@ function ItemEditor({
   isNew,
   categories,
   currency,
+  bilingual,
   onSave,
   onCancel,
   onDelete,
@@ -355,6 +360,7 @@ function ItemEditor({
   isNew: boolean;
   categories: Category[];
   currency: string;
+  bilingual: boolean;
   onSave: (i: Item) => void;
   onCancel: () => void;
   onDelete: () => void;
@@ -380,9 +386,9 @@ function ItemEditor({
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!d.name.trim() && !d.nameAr.trim()) return setError("Give the dish a name (English or Arabic).");
+    if (!d.name.trim() && !d.nameAr.trim()) return setError("Give the dish a name.");
     const p = Number(price);
-    if (price.trim() === "" || !Number.isFinite(p) || p < 0) return setError("Enter a valid price, e.g. 2.950");
+    if (price.trim() === "" || !Number.isFinite(p) || p < 0) return setError("Enter a valid price, e.g. 250");
     const o = orig.trim() ? Number(orig) : null;
     if (o !== null && (!Number.isFinite(o) || o < 0)) return setError("Original price must be a number.");
     const c = cal.trim() ? Math.round(Number(cal)) : null;
@@ -409,20 +415,24 @@ function ItemEditor({
         <div className="modal-body">
           <ImageInput label="Photo" value={d.image} onChange={(image) => set({ image })} />
           <div className="grid2">
-            <Field label="Name (English)">
+            <Field label={bilingual ? "Name (English)" : "Name"}>
               <input value={d.name} onChange={(e) => set({ name: e.target.value })} />
             </Field>
-            <Field label="الاسم (عربي)" dir="rtl">
-              <input value={d.nameAr} onChange={(e) => set({ nameAr: e.target.value })} />
-            </Field>
-            <Field label="Description (English)">
+            {bilingual && (
+              <Field label="الاسم (عربي)" dir="rtl">
+                <input value={d.nameAr} onChange={(e) => set({ nameAr: e.target.value })} />
+              </Field>
+            )}
+            <Field label={bilingual ? "Description (English)" : "Description"}>
               <textarea rows={3} value={d.description} onChange={(e) => set({ description: e.target.value })} />
             </Field>
-            <Field label="الوصف (عربي)" dir="rtl">
-              <textarea rows={3} value={d.descriptionAr} onChange={(e) => set({ descriptionAr: e.target.value })} />
-            </Field>
+            {bilingual && (
+              <Field label="الوصف (عربي)" dir="rtl">
+                <textarea rows={3} value={d.descriptionAr} onChange={(e) => set({ descriptionAr: e.target.value })} />
+              </Field>
+            )}
             <Field label={`Price (${currency})`}>
-              <input inputMode="decimal" placeholder="2.950" value={price} onChange={(e) => setPrice(e.target.value)} />
+              <input inputMode="decimal" placeholder="250" value={price} onChange={(e) => setPrice(e.target.value)} />
             </Field>
             <Field label={`Old price (${currency})`} hint="Optional. Shown crossed out for offers.">
               <input inputMode="decimal" value={orig} onChange={(e) => setOrig(e.target.value)} />
@@ -499,14 +509,16 @@ function CategoriesTab({
       <ul className="rows">
         {menu.categories.map((c, idx) => (
           <li key={c.id} className={`row cat-row${c.hidden ? " is-hidden" : ""}`}>
-            <div className="cat-fields">
-              <input value={c.name} placeholder="English name" onChange={(e) => patch(c.id, { name: e.target.value })} />
-              <input
-                value={c.nameAr}
-                placeholder="الاسم بالعربي"
-                dir="rtl"
-                onChange={(e) => patch(c.id, { nameAr: e.target.value })}
-              />
+            <div className={`cat-fields${menu.store.bilingual ? " two" : ""}`}>
+              <input value={c.name} placeholder="Category name" onChange={(e) => patch(c.id, { name: e.target.value })} />
+              {menu.store.bilingual && (
+                <input
+                  value={c.nameAr}
+                  placeholder="الاسم بالعربي"
+                  dir="rtl"
+                  onChange={(e) => patch(c.id, { nameAr: e.target.value })}
+                />
+              )}
               <span className="muted small">{count(c.id)} dishes</span>
             </div>
             <div className="row-side">
@@ -543,6 +555,7 @@ function CategoriesTab({
 /* ======================= Restaurant info ======================= */
 
 function InfoTab({ store, setStore }: { store: StoreInfo; setStore: (p: Partial<StoreInfo>) => void }) {
+  const ar = store.bilingual;
   const setLink = (id: string, p: Partial<StoreInfo["orderLinks"][number]>) =>
     setStore({ orderLinks: store.orderLinks.map((l) => (l.id === id ? { ...l, ...p } : l)) });
   const setBranch = (id: string, p: Partial<StoreInfo["branches"][number]>) =>
@@ -560,34 +573,65 @@ function InfoTab({ store, setStore }: { store: StoreInfo; setStore: (p: Partial<
             value={store.cover}
             onChange={(cover) => setStore({ cover })}
           />
-          <Field label="Restaurant name (English)">
+          <Field label="Name shown on the menu">
             <input value={store.name} onChange={(e) => setStore({ name: e.target.value })} />
           </Field>
-          <Field label="اسم المطعم (عربي)" dir="rtl">
-            <input value={store.nameAr} onChange={(e) => setStore({ nameAr: e.target.value })} />
-          </Field>
-          <Field label="Tagline (English)">
+          <Field label="Tagline">
             <input value={store.tagline} onChange={(e) => setStore({ tagline: e.target.value })} />
           </Field>
-          <Field label="الشعار (عربي)" dir="rtl">
-            <input value={store.taglineAr} onChange={(e) => setStore({ taglineAr: e.target.value })} />
-          </Field>
-          <Field label="Currency (English)">
+          {ar && (
+            <>
+              <Field label="الاسم (عربي)" dir="rtl">
+                <input value={store.nameAr} onChange={(e) => setStore({ nameAr: e.target.value })} />
+              </Field>
+              <Field label="الشعار (عربي)" dir="rtl">
+                <input value={store.taglineAr} onChange={(e) => setStore({ taglineAr: e.target.value })} />
+              </Field>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Prices &amp; language</h2>
+        <div className="grid2">
+          <Field label="Currency symbol" hint={`Preview: ${formatPrice(250, store)}`}>
             <input value={store.currency} onChange={(e) => setStore({ currency: e.target.value })} />
           </Field>
-          <Field label="العملة (عربي)" dir="rtl">
-            <input value={store.currencyAr} onChange={(e) => setStore({ currencyAr: e.target.value })} />
+          <Field label="Decimal places">
+            <select value={store.priceDecimals} onChange={(e) => setStore({ priceDecimals: Number(e.target.value) })}>
+              <option value={0}>None (₹250)</option>
+              <option value={2}>2 (₹250.00)</option>
+              <option value={3}>3 (250.000)</option>
+            </select>
           </Field>
+          {ar && (
+            <Field label="العملة (عربي)" dir="rtl">
+              <input value={store.currencyAr} onChange={(e) => setStore({ currencyAr: e.target.value })} />
+            </Field>
+          )}
+        </div>
+        <div className="toggles" style={{ marginTop: 14 }}>
+          <Toggle
+            checked={store.currencyBefore}
+            onChange={(currencyBefore) => setStore({ currencyBefore })}
+            label="Put the symbol before the price"
+          />
+          <Toggle
+            checked={store.bilingual}
+            onChange={(bilingual) => setStore({ bilingual })}
+            label="Arabic version (adds an English / Arabic switch and Arabic fields)"
+          />
         </div>
       </section>
 
       <section className="panel">
         <h2>Contact</h2>
         <div className="grid2">
-          <Field label="Phone" hint="With country code, e.g. +96522092088">
+          <Field label="Phone" hint="With country code, e.g. +919876543210">
             <input inputMode="tel" value={store.phone} onChange={(e) => setStore({ phone: e.target.value })} />
           </Field>
-          <Field label="WhatsApp number" hint="Digits with country code, e.g. 96522092088">
+          <Field label="WhatsApp number" hint="Digits with country code, e.g. 919876543210">
             <input inputMode="tel" value={store.whatsapp} onChange={(e) => setStore({ whatsapp: e.target.value })} />
           </Field>
           <Field label="Instagram link">
@@ -604,8 +648,8 @@ function InfoTab({ store, setStore }: { store: StoreInfo; setStore: (p: Partial<
         <ul className="rows">
           {store.orderLinks.map((l) => (
             <li key={l.id} className="row link-row">
-              <input value={l.label} placeholder="Label" onChange={(e) => setLink(l.id, { label: e.target.value })} />
-              <input value={l.labelAr} placeholder="الاسم" dir="rtl" onChange={(e) => setLink(l.id, { labelAr: e.target.value })} />
+              <input value={l.label} placeholder="Label, e.g. Swiggy" onChange={(e) => setLink(l.id, { label: e.target.value })} />
+              {ar && <input value={l.labelAr} placeholder="الاسم" dir="rtl" onChange={(e) => setLink(l.id, { labelAr: e.target.value })} />}
               <input className="url" value={l.url} placeholder="https://…" onChange={(e) => setLink(l.id, { url: e.target.value })} />
               <DeleteButton small label="Remove" onConfirm={() => setStore({ orderLinks: store.orderLinks.filter((x) => x.id !== l.id) })} />
             </li>
@@ -627,7 +671,7 @@ function InfoTab({ store, setStore }: { store: StoreInfo; setStore: (p: Partial<
           {store.branches.map((b) => (
             <li key={b.id} className="row link-row">
               <input value={b.name} placeholder="Branch name" onChange={(e) => setBranch(b.id, { name: e.target.value })} />
-              <input value={b.nameAr} placeholder="اسم الفرع" dir="rtl" onChange={(e) => setBranch(b.id, { nameAr: e.target.value })} />
+              {ar && <input value={b.nameAr} placeholder="اسم الفرع" dir="rtl" onChange={(e) => setBranch(b.id, { nameAr: e.target.value })} />}
               <input className="url" value={b.mapUrl} placeholder="Google Maps link" onChange={(e) => setBranch(b.id, { mapUrl: e.target.value })} />
               <input value={b.phone} placeholder="Phone (optional)" inputMode="tel" onChange={(e) => setBranch(b.id, { phone: e.target.value })} />
               <DeleteButton small label="Remove" onConfirm={() => setStore({ branches: store.branches.filter((x) => x.id !== b.id) })} />

@@ -9,7 +9,7 @@ const PHONE_PATH =
   "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z";
 
 const COLORS = [
-  ["#128a3d", "Brand green"],
+  ["#7b1a35", "Brand maroon"],
   ["#111111", "Black"],
 ] as const;
 
@@ -47,9 +47,11 @@ async function stickerPng(url: string, color: string, store: StoreInfo): Promise
 
   const logo = store.logo ? await loadImage(store.logo) : null;
   if (logo) {
-    const lw = 620;
-    const lh = (logo.height / logo.width) * lw;
-    ctx.drawImage(logo, (W - lw) / 2, 70, lw, lh);
+    // fit inside a 620x500 box above the QR
+    const k = Math.min(620 / logo.width, 500 / logo.height);
+    const lw = logo.width * k;
+    const lh = logo.height * k;
+    ctx.drawImage(logo, (W - lw) / 2, 70 + (500 - lh) / 2, lw, lh);
   }
 
   const qr = await loadImage(
@@ -60,14 +62,14 @@ async function stickerPng(url: string, color: string, store: StoreInfo): Promise
   ctx.textAlign = "center";
   ctx.fillStyle = "#4b5550";
   ctx.font = `600 34px ${ff}`;
-  ctx.fillText("Scan for the menu  •  امسح لعرض القائمة", W / 2, 655);
+  ctx.fillText(store.bilingual ? "Scan for the menu  •  امسح لعرض القائمة" : "Scan to view our menu", W / 2, 655);
 
-  const phone = store.phone.replace(/^\+965/, "");
+  const phone = store.phone.replace(/^\+91/, "");
   if (phone) {
     ctx.font = `800 64px ${ff}`;
     const tw = ctx.measureText(phone).width;
     const x = W / 2 - (tw + 80) / 2;
-    ctx.fillStyle = "#e5432a";
+    ctx.fillStyle = "#c8902a";
     ctx.beginPath();
     ctx.arc(x + 30, 1418, 30, 0, Math.PI * 2);
     ctx.fill();

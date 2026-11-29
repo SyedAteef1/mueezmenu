@@ -8,12 +8,12 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { store } = await getMenu();
-  const title = [store.name, store.nameAr].filter(Boolean).join(" | ");
+  const title = [store.name, store.bilingual && store.nameAr].filter(Boolean).join(" | ");
   return {
-    title: `${title} – Menu`,
+    title,
     description: store.tagline || undefined,
     icons: store.logo ? { icon: store.logo, apple: store.logo } : undefined,
-    openGraph: { title: `${store.name} – Menu`, images: store.logo ? [store.logo] : undefined },
+    openGraph: { title: store.name, images: store.logo ? [store.logo] : undefined },
   };
 }
 
@@ -26,5 +26,5 @@ async function initialLang(): Promise<Lang> {
 
 export default async function Page() {
   const [menu, lang] = await Promise.all([getMenu(), initialLang()]);
-  return <MenuView menu={publicMenu(menu)} initialLang={lang} />;
+  return <MenuView menu={publicMenu(menu)} initialLang={menu.store.bilingual ? lang : "en"} />;
 }

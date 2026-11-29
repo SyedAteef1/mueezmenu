@@ -1,33 +1,34 @@
-# Kabab Shams – QR menu
+# Food Menu – QR menu with admin
 
-A mobile-first digital menu for **Kabab Shams (كباب شمس)** with an admin panel.
+A mobile-first digital food menu with an admin panel. Print the QR code, customers scan it and see the menu.
 
-- **Customers** scan the QR code and see the menu: 17 categories, 114 dishes with photos, prices in KD,
-  English / Arabic (RTL) switch, search, dish details, order links (website, Talabat, Deliveroo, Keeta,
-  Snoonu, Jahez), branches with Google Maps directions, call / WhatsApp / Instagram.
-- **Admin** (`/admin`, password protected) can edit everything live from a phone or laptop: dishes (name,
-  description EN/AR, price, old price, photo upload, badge, calories, sold out, hide), categories (rename,
-  reorder, hide, add, delete), restaurant info (logo, header photo, phone, WhatsApp, order links, branches),
-  and download the **QR code** (PNG / SVG) or a ready-to-print **sticker**.
+- **Customers**: menu by category with sticky tabs, search, dish photos and details, prices in ₹,
+  "sold out" labels, and (if filled in) call / WhatsApp / order links (Swiggy, Zomato, website) / branches
+  with Google Maps directions.
+- **Admin** (`/admin`, password protected, works on a phone): add and edit dishes (name, description,
+  price, old price, photo upload, badge, calories, sold out, hide), categories (rename, reorder, hide, add,
+  delete), restaurant info (name, logo, header photo, phone, WhatsApp, Instagram, order links, branches),
+  currency format, an optional Arabic version, and download the **QR code** (PNG / SVG) or a print-ready
+  **sticker**.
 - Edits go live as soon as you press **Save & publish**. The QR code never changes.
 
-The initial menu (text + photos) was imported from the restaurant's current online menu on 29 Nov 2026
-(`data/menu.seed.json`, photos in `public/menu/`).
+The menu ships with a few sample dishes (`data/menu.seed.json`) so it isn't empty on day one. Replace or
+delete them from the admin.
 
-## Deploy (Vercel, ~5 minutes)
+## Deploy (Vercel)
 
-1. Push this folder to a GitHub repo and import it in Vercel (framework: Next.js, no settings to change).
-2. In the Vercel project: **Settings → Environment Variables** → add `ADMIN_PASSWORD` (pick a strong one).
-3. **Storage → Create → Blob** → connect it to the project. This adds `BLOB_READ_WRITE_TOKEN` automatically;
-   it's where menu edits and uploaded photos are saved.
-4. Redeploy. Open `https://<your-app>.vercel.app/admin`, log in, go to **QR code**, download the sticker.
-5. Optional: add a custom domain (e.g. `menu.kababshams.com`) and set `NEXT_PUBLIC_SITE_URL` to it **before**
-   printing the QR, so the printed code points at the domain you'll keep.
+1. Import this GitHub repo at vercel.com/new (framework: Next.js, no settings to change).
+2. **Environment Variables** → add `ADMIN_PASSWORD` (the password you'll give the owner). Deploy.
+3. Project → **Storage → Create → Blob** → connect it to the project (all environments). This adds
+   `BLOB_READ_WRITE_TOKEN`; it's where menu edits and uploaded photos are saved.
+4. **Deployments → ⋯ → Redeploy** so the Blob connection is picked up.
+5. Open `https://<your-app>.vercel.app/admin`, log in, go to **QR code**, download the sticker.
+
+Using a custom domain? Add it and set `NEXT_PUBLIC_SITE_URL` to it **before** printing the QR.
 
 Without step 3 the menu still shows, but saving and photo uploads fail (the admin shows a warning).
-
-Any other Node host (VPS, Railway, Render with a disk) also works: without a Blob token, data is stored on
-disk in `./.data` (set `DATA_DIR` to a persistent volume).
+Any other Node host also works: without a Blob token, data is stored on disk in `./.data`
+(set `DATA_DIR` to a persistent volume).
 
 ## Run locally
 
@@ -36,7 +37,7 @@ npm install
 npm run dev          # http://localhost:3000, admin password is "admin" unless ADMIN_PASSWORD is set
 ```
 
-`npm run build && npm start` runs the production build (requires `ADMIN_PASSWORD` in `.env.local`).
+`npm run build && npm start` runs the production build (needs `ADMIN_PASSWORD` in `.env.local`).
 
 ## Environment variables
 
@@ -51,11 +52,10 @@ npm run dev          # http://localhost:3000, admin password is "admin" unless A
 ## How it works
 
 - Next.js 16 (App Router). Public page `app/page.tsx` + `app/MenuView.tsx`; admin in `app/admin/`.
-- Menu data is one JSON document (`lib/types.ts`). Every save writes a new version
-  (`menu/v-<timestamp>.json` in Blob; the last 30 are kept, so a bad edit can be rolled back by re-saving an
-  older file). Saves are validated server-side (`lib/validate.ts`: only `https://` links, sane prices, etc.).
+- The menu is one JSON document (`lib/types.ts`). Every save writes a new version (`menu/v-<timestamp>.json`
+  in Blob, last 30 kept). Saves are validated server-side (`lib/validate.ts`: only `https://` links, sane
+  prices, etc.).
 - The public page reads the menu from a server cache that is cleared on every save, so scans are fast and
   barely touch storage.
 - If two people edit at once, the second save is stopped with a "changed from another device" prompt instead
   of silently overwriting.
-- Language: Arabic phones get Arabic automatically; the choice is remembered.

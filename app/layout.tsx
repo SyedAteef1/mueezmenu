@@ -10,16 +10,16 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "Kabab Shams Menu | قائمة كباب شمس",
-  description: "Charcoal-grilled kababs, maglobat, sandwiches and more. Browse the Kabab Shams menu.",
-  icons: { icon: "/menu/logo.webp", apple: "/menu/logo.webp" },
+  title: "Food Menu",
+  description: "Browse our food menu.",
+  icons: { icon: "/menu/logo.svg", apple: "/menu/logo.svg" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#1bab4f",
+  themeColor: "#7b1a35",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
