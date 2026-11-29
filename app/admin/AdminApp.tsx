@@ -567,12 +567,21 @@ function InfoTab({ store, setStore }: { store: StoreInfo; setStore: (p: Partial<
         <h2>Branding</h2>
         <div className="grid2">
           <ImageInput label="Logo" shape="round" value={store.logo} onChange={(logo) => setStore({ logo })} max={600} />
-          <ImageInput
-            label="Header photo (optional)"
-            shape="wide"
-            value={store.cover}
-            onChange={(cover) => setStore({ cover })}
-          />
+          <div className="toggles">
+            <ImageInput
+              label="Header photo / banner (optional)"
+              shape="wide"
+              value={store.cover}
+              onChange={(cover) => setStore({ cover })}
+            />
+            {store.cover && (
+              <Toggle
+                checked={store.coverIsBanner}
+                onChange={(coverIsBanner) => setStore({ coverIsBanner })}
+                label="It's a banner with our name on it (show it as-is, no title over it)"
+              />
+            )}
+          </div>
           <Field label="Name shown on the menu">
             <input value={store.name} onChange={(e) => setStore({ name: e.target.value })} />
           </Field>

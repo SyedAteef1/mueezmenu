@@ -216,6 +216,18 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
 
   return (
     <div className="menu" dir={rtl ? "rtl" : "ltr"} lang={lang}>
+      {store.cover && store.coverIsBanner ? (
+        <header className="banner">
+          <img src={store.cover} alt={pickName(store, lang)} fetchPriority="high" />
+          <h1 className="sr-only">{pickName(store, lang)}</h1>
+          {store.bilingual && (
+            <button className="lang-btn banner-lang" onClick={toggleLang} aria-label={t.switchLang}>
+              <GlobeIcon />
+              {t.switchLang}
+            </button>
+          )}
+        </header>
+      ) : (
       <header className={`hero${store.cover ? " has-cover" : ""}`}>
         {store.cover && <img className="hero-cover" src={store.cover} alt="" />}
         {store.bilingual && (
@@ -238,6 +250,7 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
           )}
         </div>
       </header>
+      )}
 
       {(tel || wa || store.branches.length > 0 || orderLinks.length > 0) && (
       <nav className="quick" aria-label="Quick actions">

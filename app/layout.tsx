@@ -17,8 +17,8 @@ const display = Kaushan_Script({
 });
 
 export const metadata: Metadata = {
-  title: "Food Menu",
-  description: "Browse our food menu.",
+  title: "Tasty Town Restaurant",
+  description: "Momos, burgers, fries, sandwiches, noodles, rolls and more. A perfect place for food lovers.",
   icons: { icon: "/menu/logo.svg", apple: "/menu/logo.svg" },
 };
 

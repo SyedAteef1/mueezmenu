@@ -98,6 +98,13 @@ h1, h2, h3, p { margin: 0; }
     linear-gradient(90deg, transparent, var(--brand) 18%, var(--brand) 82%, transparent) 50% 100% / 100% 2px no-repeat;
 }
 
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.banner { position: relative; background: #120b07; }
+.banner img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: linear-gradient(180deg, transparent, var(--bg)); pointer-events: none; }
+.banner-lang { position: absolute; top: calc(env(safe-area-inset-top) + 10px); inset-inline-end: 10px; z-index: 2; }
+.banner + .quick { margin-top: 10px; }
+.banner + .bar { margin-top: 0; }
 .quick {
   position: relative; z-index: 2;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr));

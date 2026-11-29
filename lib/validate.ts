@@ -69,6 +69,7 @@ function store(v: unknown): StoreInfo {
     taglineAr: str(s.taglineAr, 160),
     logo: imageUrl(s.logo, "Logo"),
     cover: imageUrl(s.cover, "Cover photo"),
+    coverIsBanner: s.coverIsBanner === true,
     currency: str(s.currency, 8) || "₹",
     currencyAr: str(s.currencyAr, 8),
     currencyBefore: s.currencyBefore !== false,

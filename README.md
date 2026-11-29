@@ -1,6 +1,6 @@
-# Food Menu – QR menu with admin
+# Tasty Town Restaurant – QR menu with admin
 
-A mobile-first digital food menu with an admin panel. Print the QR code, customers scan it and see the menu.
+A mobile-first digital food menu for Tasty Town Restaurant, with an admin panel. Print the QR code, customers scan it and see the menu.
 
 - **Customers**: menu by category with sticky tabs, search, dish photos and details, prices in ₹,
   "sold out" labels, and (if filled in) call / WhatsApp / order links (Swiggy, Zomato, website) / branches
@@ -12,8 +12,9 @@ A mobile-first digital food menu with an admin panel. Print the QR code, custome
   **sticker**.
 - Edits go live as soon as you press **Save & publish**. The QR code never changes.
 
-The menu ships with a few sample dishes (`data/menu.seed.json`) so it isn't empty on day one. Replace or
-delete them from the admin.
+The menu ships with the Tasty Town banner and 14 sample dishes in the banner's categories (momos, burgers,
+fries, sandwiches, noodles, rolls, Chinese starters) in `data/menu.seed.json`, so it isn't empty on day one.
+Prices are placeholders: edit or delete them from the admin.
 
 ## Deploy (Vercel)
 

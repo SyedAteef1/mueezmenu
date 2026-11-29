@@ -23,6 +23,8 @@ export interface StoreInfo {
   taglineAr: string;
   logo: string;
   cover: string;
+  /** The header photo is a banner that already shows the name: show it as-is, no title over it. */
+  coverIsBanner: boolean;
   currency: string;
   currencyAr: string;
   /** Show the symbol before the number (₹250) instead of after (250 KD). */
