@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import seed from "@/data/menu.seed.json";
 import type { Menu } from "./types";
+import { sanitizeMenu } from "./validate";
 
 /**
  * Storage:
@@ -36,8 +37,21 @@ async function menuBlobs() {
   return all.sort((a, b) => (a.pathname < b.pathname ? 1 : -1));
 }
 
+/** Fills in fields added after a menu was saved (older saves lack them). */
+function upgrade(menu: Menu): Menu {
+  try {
+    return { ...sanitizeMenu(menu), version: menu.version ?? 1, updatedAt: menu.updatedAt ?? "" };
+  } catch {
+    return menu;
+  }
+}
+
 /** Always reads the latest saved menu, bypassing every cache. */
 export async function readMenuFresh(): Promise<Menu> {
+  return upgrade(await readRaw());
+}
+
+async function readRaw(): Promise<Menu> {
   if (storageMode() === "blob") {
     const [latest] = await menuBlobs();
     if (!latest) return seedMenu();
@@ -56,8 +70,11 @@ export async function readMenuFresh(): Promise<Menu> {
 /**
  * Cached read for the public menu page. No time-based refresh: the cache is cleared
  * on every admin save, so scans never hit storage (keeps Blob operations near zero).
+ * Vercel keeps this cache across deployments, so the key includes the deployment:
+ * a new deploy (new code or new starter menu) always reads storage once, fresh.
  */
-export const getMenu = unstable_cache(readMenuFresh, ["menu"], { tags: ["menu"], revalidate: false });
+const DEPLOYMENT = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || "local";
+export const getMenu = unstable_cache(readMenuFresh, ["menu", DEPLOYMENT], { tags: ["menu"], revalidate: false });
 
 export async function saveMenu(menu: Menu): Promise<void> {
   const body = JSON.stringify(menu);
