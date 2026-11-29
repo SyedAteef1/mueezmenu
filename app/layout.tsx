@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cairo } from "next/font/google";
+import { Cairo, Kaushan_Script } from "next/font/google";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -7,6 +7,13 @@ const cairo = Cairo({
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",
   variable: "--font-cairo",
+});
+
+const display = Kaushan_Script({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-display",
 });
 
 export const metadata: Metadata = {
@@ -19,12 +26,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#7b1a35",
+  themeColor: "#17100c",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cairo.variable}>
+    <html lang="en" className={`${cairo.variable} ${display.variable}`}>
       <body>{children}</body>
     </html>
   );

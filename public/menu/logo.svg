@@ -1,11 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <rect width="200" height="200" fill="#ffffff"/>
-  <g fill="none" stroke="#7b1a35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M42 122a58 58 0 0 1 116 0z" fill="#7b1a35"/>
-    <path d="M30 136h140"/>
-    <path d="M100 58v6"/>
-    <circle cx="100" cy="52" r="7" fill="#7b1a35"/>
-  </g>
-  <path d="M66 108a36 36 0 0 1 22-32" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
-  <text x="100" y="168" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" letter-spacing="6" fill="#c8902a">MENU</text>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#3a2418"/>
+      <stop offset="1" stop-color="#1a110c"/>
+    </radialGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe066"/>
+      <stop offset="1" stop-color="#f5a800"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="98" fill="url(#bg)"/>
+  <circle cx="100" cy="100" r="91" fill="none" stroke="#ffc425" stroke-width="4"/>
+  <circle cx="100" cy="100" r="84" fill="none" stroke="#e3262e" stroke-width="2" stroke-dasharray="3 6"/>
+  <circle cx="100" cy="50" r="8" fill="url(#dome)"/>
+  <path d="M46 116a54 54 0 0 1 108 0z" fill="url(#dome)"/>
+  <path d="M68 104a33 33 0 0 1 20-30" fill="none" stroke="#fff6c7" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+  <rect x="34" y="119" width="132" height="10" rx="5" fill="#ffc425"/>
+  <text x="100" y="160" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-size="21" font-weight="900" letter-spacing="5" fill="#ffffff">MENU</text>
 </svg>

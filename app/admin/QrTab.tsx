@@ -9,7 +9,7 @@ const PHONE_PATH =
   "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z";
 
 const COLORS = [
-  ["#7b1a35", "Brand maroon"],
+  ["#2a1800", "Dark brown"],
   ["#111111", "Black"],
 ] as const;
 
@@ -32,7 +32,17 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** Builds a print-ready sticker (logo, QR, phone) like the one on the packaging. */
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** Builds a print-ready sticker in the menu's theme: dark wood, golden title, QR on a white card. */
 async function stickerPng(url: string, color: string, store: StoreInfo): Promise<string> {
   const W = 1000;
   const H = 1500;
@@ -42,50 +52,107 @@ async function stickerPng(url: string, color: string, store: StoreInfo): Promise
   const ctx = c.getContext("2d")!;
   await document.fonts?.ready;
   const ff = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
-  ctx.fillStyle = "#fff";
+  const display =
+    getComputedStyle(document.documentElement).getPropertyValue("--font-display").trim() || "cursive";
+
+  // background: dark wood with warm lamp glow
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#2b1a10");
+  bg.addColorStop(1, "#140d09");
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
+  for (const [x, y, r, a] of [
+    [W / 2, 260, 420, 0.28],
+    [120, 90, 160, 0.35],
+    [880, 90, 160, 0.35],
+  ] as const) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255,175,60,${a})`);
+    g.addColorStop(1, "rgba(255,175,60,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.strokeStyle = "#ffc425";
+  ctx.lineWidth = 6;
+  roundRect(ctx, 24, 24, W - 48, H - 48, 36);
+  ctx.stroke();
 
   const logo = store.logo ? await loadImage(store.logo) : null;
   if (logo) {
-    // fit inside a 620x500 box above the QR
-    const k = Math.min(620 / logo.width, 500 / logo.height);
-    const lw = logo.width * k;
-    const lh = logo.height * k;
-    ctx.drawImage(logo, (W - lw) / 2, 70 + (500 - lh) / 2, lw, lh);
+    const size = 210;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W / 2, 70 + size / 2, size / 2, 0, Math.PI * 2);
+    ctx.clip();
+    const k = Math.max(size / logo.width, size / logo.height);
+    ctx.drawImage(logo, W / 2 - (logo.width * k) / 2, 70 + size / 2 - (logo.height * k) / 2, logo.width * k, logo.height * k);
+    ctx.restore();
   }
 
-  const qr = await loadImage(
-    await QRCode.toDataURL(url, { width: 640, margin: 1, errorCorrectionLevel: "M", color: { dark: color, light: "#ffffff" } }),
-  );
-  if (qr) ctx.drawImage(qr, (W - 640) / 2, 700, 640, 640);
-
   ctx.textAlign = "center";
-  ctx.fillStyle = "#4b5550";
-  ctx.font = `600 34px ${ff}`;
-  ctx.fillText(store.bilingual ? "Scan for the menu  •  امسح لعرض القائمة" : "Scan to view our menu", W / 2, 655);
+  // title, white with a chunky red shadow like a sign board
+  let size = 104;
+  ctx.font = `${size}px ${display}`;
+  while (ctx.measureText(store.name).width > W - 140 && size > 50) {
+    size -= 4;
+    ctx.font = `${size}px ${display}`;
+  }
+  ctx.fillStyle = "#7a0c10";
+  ctx.fillText(store.name, W / 2, 400 + 9);
+  ctx.fillStyle = "#c4161f";
+  ctx.fillText(store.name, W / 2, 400 + 5);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(store.name, W / 2, 400);
+  if (store.tagline) {
+    ctx.fillStyle = "#ffc425";
+    ctx.font = `44px ${display}`;
+    ctx.fillText(store.tagline, W / 2, 470);
+  }
+
+  // white card with the QR (dark on white scans best)
+  const cardX = 170;
+  const cardY = 520;
+  const cardW = 660;
+  ctx.fillStyle = "#ffffff";
+  roundRect(ctx, cardX, cardY, cardW, cardW + 70, 32);
+  ctx.fill();
+  const qr = await loadImage(
+    await QRCode.toDataURL(url, { width: 580, margin: 1, errorCorrectionLevel: "M", color: { dark: color, light: "#ffffff" } }),
+  );
+  if (qr) ctx.drawImage(qr, cardX + 40, cardY + 40, 580, 580);
+  ctx.fillStyle = "#2a1800";
+  ctx.font = `800 36px ${ff}`;
+  ctx.fillText(store.bilingual ? "SCAN FOR MENU • امسح للقائمة" : "SCAN FOR MENU", W / 2, cardY + cardW + 38);
 
   const phone = store.phone.replace(/^\+91/, "");
+  const footY = 1385;
   if (phone) {
-    ctx.font = `800 64px ${ff}`;
+    ctx.font = `800 60px ${ff}`;
     const tw = ctx.measureText(phone).width;
-    const x = W / 2 - (tw + 80) / 2;
-    ctx.fillStyle = "#c8902a";
-    ctx.beginPath();
-    ctx.arc(x + 30, 1418, 30, 0, Math.PI * 2);
+    const pillW = tw + 150;
+    const px = W / 2 - pillW / 2;
+    ctx.fillStyle = "#ffc425";
+    roundRect(ctx, px, footY - 52, pillW, 96, 48);
     ctx.fill();
-    // phone handset, same path as the menu's icon (24x24 box)
+    ctx.fillStyle = "#e3262e";
+    ctx.beginPath();
+    ctx.arc(px + 52, footY - 4, 32, 0, Math.PI * 2);
+    ctx.fill();
     ctx.save();
-    ctx.translate(x + 30 - 15, 1418 - 15);
+    ctx.translate(px + 52 - 15, footY - 4 - 15);
     ctx.scale(1.25, 1.25);
     ctx.strokeStyle = "#fff";
     ctx.lineWidth = 2.2;
     ctx.lineJoin = "round";
     ctx.stroke(new Path2D(PHONE_PATH));
     ctx.restore();
-    ctx.fillStyle = color;
-    ctx.font = `800 64px ${ff}`;
+    ctx.fillStyle = "#2a1800";
     ctx.textAlign = "left";
-    ctx.fillText(phone, x + 80, 1440);
+    ctx.fillText(phone, px + 104, footY + 18);
+  } else {
+    ctx.fillStyle = "#ffc425";
+    ctx.font = `52px ${display}`;
+    ctx.fillText("Eat • Enjoy • Repeat", W / 2, footY + 14);
   }
   return c.toDataURL("image/png");
 }

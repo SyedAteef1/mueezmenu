@@ -27,6 +27,7 @@ const T = {
     instagram: "Instagram",
     menu: "Menu",
     top: "Back to top",
+    promise: ["Delicious Food", "Great Service", "Happy Customers"],
   },
   ar: {
     search: "ابحث في القائمة",
@@ -49,6 +50,7 @@ const T = {
     instagram: "انستغرام",
     menu: "القائمة",
     top: "إلى الأعلى",
+    promise: ["أكل لذيذ", "خدمة ممتازة", "عملاء سعداء"],
   },
 } as const;
 
@@ -407,6 +409,11 @@ export default function MenuView({ menu, initialLang }: { menu: Menu; initialLan
           </div>
         </section>
         )}
+        <p className="promise">
+          {t.promise.map((x) => (
+            <span key={x}>{x}</span>
+          ))}
+        </p>
         <p className="copyright">
           © {new Date().getFullYear()} {pickName(store, lang)}
         </p>
